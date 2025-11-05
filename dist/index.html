@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROS Mobile Robot Simulation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+        #container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+        }
+        #canvas-container {
+            flex: 1;
+            position: relative;
+        }
+        #control-panel {
+            width: 320px;
+            background: #252525;
+            padding: 24px;
+            overflow-y: auto;
+            border-left: 1px solid #333;
+        }
+        h1 {
+            font-size: 20px;
+            margin-bottom: 24px;
+            color: #fff;
+            font-weight: 600;
+        }
+        h2 {
+            font-size: 14px;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            color: #bbb;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        .control-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #aaa;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #0052a3;
+        }
+        button.secondary {
+            background: #444;
+        }
+        button.secondary:hover {
+            background: #555;
+        }
+        button.danger {
+            background: #cc3333;
+        }
+        button.danger:hover {
+            background: #aa2222;
+        }
+        input[type="range"] {
+            width: 100%;
+            margin: 8px 0;
+        }
+        .status {
+            padding: 12px;
+            background: #1a1a1a;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #333;
+        }
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        .status-label {
+            color: #888;
+        }
+        .status-value {
+            color: #0099ff;
+            font-weight: 600;
+        }
+        #info {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #fff;
+            backdrop-filter: blur(10px);
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .checkbox-group input {
+            margin-right: 8px;
+        }
+        .sensor-reading {
+            font-family: monospace;
+            font-size: 11px;
+            color: #0f0;
+            background: #000;
+            padding: 8px;
+            border-radius: 4px;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 8px;
+        }
+    </style>
+  <script type="module" crossorigin src="/assets/index-D_fNqi26.js"></script>
+</head>
+<body>
+    <div id="container">
+        <div id="canvas-container">
+            <div id="info">
+                <div><strong>Controls:</strong></div>
+                <div>W/↑ - Move Forward</div>
+                <div>S/↓ - Move Backward</div>
+                <div>A/← - Turn Left</div>
+                <div>D/→ - Turn Right</div>
+                <div>Space - Stop</div>
+            </div>
+        </div>
+        <div id="control-panel">
+            <h1>🤖 Robot Control</h1>
+
+            <div class="status">
+                <div class="status-item">
+                    <span class="status-label">Mode:</span>
+                    <span class="status-value" id="mode-status">Manual</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Position:</span>
+                    <span class="status-value" id="position-status">0.0, 0.0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Velocity:</span>
+                    <span class="status-value" id="velocity-status">0.0 m/s</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Obstacles:</span>
+                    <span class="status-value" id="obstacle-status">Clear</span>
+                </div>
+            </div>
+
+            <h2>Mode Selection</h2>
+            <div class="control-group">
+                <button id="manual-mode">Manual Control</button>
+                <button id="obstacle-mode" class="secondary">Obstacle Avoidance</button>
+                <button id="path-mode" class="secondary">Path Following</button>
+            </div>
+
+            <h2>Robot Parameters</h2>
+            <div class="control-group">
+                <label>Max Speed: <span id="speed-value">1.0</span> m/s</label>
+                <input type="range" id="max-speed" min="0.1" max="3" step="0.1" value="1.0">
+            </div>
+            <div class="control-group">
+                <label>Turn Rate: <span id="turn-value">1.0</span> rad/s</label>
+                <input type="range" id="turn-rate" min="0.5" max="3" step="0.1" value="1.0">
+            </div>
+            <div class="control-group">
+                <label>Obstacle Distance: <span id="obstacle-value">2.0</span> m</label>
+                <input type="range" id="obstacle-distance" min="0.5" max="5" step="0.1" value="2.0">
+            </div>
+
+            <h2>Visualization</h2>
+            <div class="checkbox-group">
+                <input type="checkbox" id="show-sensors" checked>
+                <label for="show-sensors">Show Sensor Rays</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="show-path" checked>
+                <label for="show-path">Show Path</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="show-grid" checked>
+                <label for="show-grid">Show Grid</label>
+            </div>
+
+            <h2>Actions</h2>
+            <div class="control-group">
+                <button id="reset-robot">Reset Robot Position</button>
+                <button id="generate-obstacles" class="secondary">Randomize Obstacles</button>
+                <button id="clear-path" class="danger">Clear Path</button>
+            </div>
+
+            <h2>Sensor Data</h2>
+            <div class="sensor-reading" id="sensor-data">
+                Waiting for sensor data...
+            </div>
+        </div>
+    </div>
+</body>
+</html>
